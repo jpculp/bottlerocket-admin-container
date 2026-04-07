@@ -1,3 +1,8 @@
+# 0.21.0
+
+* Update bash to version 5.3
+* Update musl to version 1.2.6
+
 # 0.20.4
 
 * Rebuilt to get the latest AL2023 updates.
