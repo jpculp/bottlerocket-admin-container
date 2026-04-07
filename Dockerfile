@@ -12,7 +12,7 @@ RUN useradd builder
 FROM builder-base AS builder-static
 RUN dnf install -y glibc-static
 
-ARG musl_version=1.2.5
+ARG musl_version=1.2.6
 ARG bash_version=5.2.37
 
 WORKDIR /opt/build
@@ -20,15 +20,11 @@ COPY ./sdk-fetch ./
 
 WORKDIR /opt/build
 COPY ./hashes/musl ./hashes
-COPY ./patches/musl ./patches
 
 RUN \
   ./sdk-fetch hashes && \
   tar -xf musl-${musl_version}.tar.gz && \
-  rm musl-${musl_version}.tar.gz hashes && \
-  cd musl-${musl_version} && \
-  git init . && \
-  git apply --whitespace=nowarn ../patches/*.patch
+  rm musl-${musl_version}.tar.gz hashes
 
 WORKDIR /opt/build/musl-${musl_version}
 RUN ./configure --enable-static && make -j$(nproc) && make install
