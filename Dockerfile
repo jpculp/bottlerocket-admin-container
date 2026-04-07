@@ -13,7 +13,7 @@ FROM builder-base AS builder-static
 RUN dnf install -y glibc-static
 
 ARG musl_version=1.2.6
-ARG bash_version=5.2.37
+ARG bash_version=5.3
 
 WORKDIR /opt/build
 COPY ./sdk-fetch ./
@@ -31,11 +31,14 @@ RUN ./configure --enable-static && make -j$(nproc) && make install
 
 WORKDIR /opt/build
 COPY ./hashes/bash ./hashes
+COPY ./patches/bash ./patches
 
 RUN \
   ./sdk-fetch hashes && \
   tar -xf bash-${bash_version}.tar.gz && \
-  rm bash-${bash_version}.tar.gz hashes
+  rm bash-${bash_version}.tar.gz hashes && \
+  cd bash-${bash_version} && \
+  for patch in ../patches/*; do patch -p0 < "${patch}"; done
 
 WORKDIR /opt/build/bash-${bash_version}
 RUN CC=""/usr/local/musl/bin/musl-gcc CFLAGS="-Os -DHAVE_DLOPEN=0" \
